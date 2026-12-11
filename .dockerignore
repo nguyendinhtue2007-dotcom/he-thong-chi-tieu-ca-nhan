@@ -1,0 +1,14 @@
+.git
+.env
+.env.*
+node_modules
+vendor
+public/build
+public/hot
+storage/logs/*
+database/database.sqlite
+tests
+*.docx
+*.log
+.phpunit.result.cache
+.claude
