@@ -11,24 +11,19 @@ RUN npm run build
 # Stage 2: PHP 8.5 + Apache Production Runtime
 FROM php:8.5-apache
 
-# Install system libraries and PHP extensions (MySQL, PostgreSQL, SQLite, Intl, Zip)
+# Install system libraries and PHP extensions (OPcache & mbstring are built-in on PHP 8.5)
 RUN apt-get update && apt-get install -y --no-install-recommends \
         git \
         unzip \
         libpq-dev \
         libzip-dev \
         libicu-dev \
-        libsqlite3-dev \
-        libonig-dev \
     && docker-php-ext-install -j$(nproc) \
         pdo_mysql \
         pdo_pgsql \
-        pdo_sqlite \
         bcmath \
         intl \
         zip \
-        mbstring \
-        opcache \
     && a2enmod rewrite headers \
     && rm -rf /var/lib/apt/lists/*
 
