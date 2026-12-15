@@ -4,35 +4,35 @@
 ])
 
 @section('content')
-    <div class="max-w-xl mx-auto w-full bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 shadow-xs">
-        <div class="flex items-center justify-between mb-6 pb-4 border-b border-slate-100">
+    <div style="max-width:560px; width:100%; margin:0 auto;" class="card">
+        <div class="card-header" style="padding-bottom:14px; border-bottom:1px solid var(--bg-muted);">
             <div>
-                <h2 class="text-base font-bold text-slate-900">
+                <h2 class="card-title">
                     {{ $budget->isOverall() ? '🎯 Tổng ngân sách toàn tháng' : ($budget->category?->icon . ' ' . $budget->category?->name) }}
                 </h2>
-                <p class="text-xs text-slate-500 mt-0.5">Kỳ áp dụng: Tháng {{ sprintf('%02d/%d', $budget->month, $budget->year) }}</p>
+                <p class="card-subtitle">Kỳ áp dụng: Tháng {{ sprintf('%02d/%d', $budget->month, $budget->year) }}</p>
             </div>
-            <a href="{{ route('budgets.index', ['month' => $budget->month, 'year' => $budget->year]) }}" class="text-xs font-semibold text-slate-600 hover:text-slate-900">
+            <a href="{{ route('budgets.index', ['month' => $budget->month, 'year' => $budget->year]) }}" class="link-primary" style="color:var(--ink-soft);">
                 ← Quay lại
             </a>
         </div>
 
-        <form method="POST" action="{{ route('budgets.update', $budget) }}" class="flex flex-col gap-4">
+        <form method="POST" action="{{ route('budgets.update', $budget) }}" class="form-stack">
             @csrf
             @method('PUT')
 
-            <div class="grid grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-sm font-semibold text-slate-700 mb-1">Tháng</label>
-                    <select name="month" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900">
+            <div class="grid-2">
+                <div class="form-group">
+                    <label class="form-label">Tháng</label>
+                    <select name="month" class="form-control">
                         @for ($m = 1; $m <= 12; $m++)
                             <option value="{{ $m }}" @selected((int) old('month', $budget->month) === $m)>Tháng {{ $m }}</option>
                         @endfor
                     </select>
                 </div>
-                <div>
-                    <label class="block text-sm font-semibold text-slate-700 mb-1">Năm</label>
-                    <select name="year" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900">
+                <div class="form-group">
+                    <label class="form-label">Năm</label>
+                    <select name="year" class="form-control">
                         @for ($y = now()->year - 2; $y <= now()->year + 2; $y++)
                             <option value="{{ $y }}" @selected((int) old('year', $budget->year) === $y)>Năm {{ $y }}</option>
                         @endfor
@@ -40,9 +40,9 @@
                 </div>
             </div>
 
-            <div>
-                <label class="block text-sm font-semibold text-slate-700 mb-1">Phạm vi ngân sách</label>
-                <select name="category_id" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900">
+            <div class="form-group">
+                <label class="form-label">Phạm vi ngân sách</label>
+                <select name="category_id" class="form-control">
                     <option value="overall" @selected(old('category_id', $budget->category_id) === null)>🎯 Tổng ngân sách toàn tháng</option>
                     @foreach ($expenseCategories as $cat)
                         <option value="{{ $cat->id }}" @selected((int) old('category_id', $budget->category_id) === $cat->id)>
@@ -51,65 +51,34 @@
                     @endforeach
                 </select>
                 @error('category_id')
-                    <p class="mt-1 text-xs text-rose-600 font-medium">{{ $message }}</p>
+                    <p class="form-error">{{ $message }}</p>
                 @enderror
             </div>
 
-            <div>
-                <label for="amount_limit" class="block text-sm font-semibold text-slate-700 mb-1">Hạn mức chi tiêu (VNĐ) *</label>
-                <input
-                    id="amount_limit"
-                    name="amount_limit"
-                    type="number"
-                    min="1000"
-                    step="10000"
-                    required
-                    value="{{ old('amount_limit', (int) $budget->amount_limit) }}"
-                    class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold text-slate-900"
-                >
+            <div class="form-group">
+                <label for="amount_limit" class="form-label">Hạn mức chi tiêu (VNĐ) *</label>
+                <input id="amount_limit" name="amount_limit" type="number" min="1000" step="10000" required value="{{ old('amount_limit', (int) $budget->amount_limit) }}" class="form-control" style="font-weight:700;">
                 @error('amount_limit')
-                    <p class="mt-1 text-xs text-rose-600 font-medium">{{ $message }}</p>
+                    <p class="form-error">{{ $message }}</p>
                 @enderror
             </div>
 
-            <div>
-                <label for="alert_threshold" class="block text-sm font-semibold text-slate-700 mb-1">Ngưỡng cảnh báo (%) *</label>
-                <input
-                    id="alert_threshold"
-                    name="alert_threshold"
-                    type="number"
-                    min="1"
-                    max="100"
-                    required
-                    value="{{ old('alert_threshold', $budget->alert_threshold) }}"
-                    class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900"
-                >
+            <div class="form-group">
+                <label for="alert_threshold" class="form-label">Ngưỡng cảnh báo (%) *</label>
+                <input id="alert_threshold" name="alert_threshold" type="number" min="1" max="100" required value="{{ old('alert_threshold', $budget->alert_threshold) }}" class="form-control">
                 @error('alert_threshold')
-                    <p class="mt-1 text-xs text-rose-600 font-medium">{{ $message }}</p>
+                    <p class="form-error">{{ $message }}</p>
                 @enderror
             </div>
 
-            <div>
-                <label for="note" class="block text-sm font-semibold text-slate-700 mb-1">Ghi chú</label>
-                <input
-                    id="note"
-                    name="note"
-                    type="text"
-                    value="{{ old('note', $budget->note) }}"
-                    class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900"
-                >
+            <div class="form-group">
+                <label for="note" class="form-label">Ghi chú</label>
+                <input id="note" name="note" type="text" value="{{ old('note', $budget->note) }}" class="form-control">
             </div>
 
-            <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
-                <a
-                    href="{{ route('budgets.index', ['month' => $budget->month, 'year' => $budget->year]) }}"
-                    class="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-                >
-                    Hủy
-                </a>
-                <button type="submit" class="rounded-xl bg-indigo-600 px-5 py-2 text-sm font-semibold text-white hover:bg-indigo-700 cursor-pointer">
-                    Lưu cập nhật
-                </button>
+            <div class="form-footer">
+                <a href="{{ route('budgets.index', ['month' => $budget->month, 'year' => $budget->year]) }}" class="btn btn-outline">Hủy</a>
+                <button type="submit" class="btn btn-primary">Lưu cập nhật</button>
             </div>
         </form>
     </div>

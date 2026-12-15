@@ -4,122 +4,179 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Báo cáo chi tiêu {{ $startFormatted }} - {{ $endFormatted }}</title>
-    @vite(['resources/css/app.css'])
     <style>
+        :root {
+            --ink: #0f172a;
+            --ink-soft: #475569;
+            --border: #cbd5e1;
+            --green: #047857;
+            --red: #be123c;
+            --primary: #4f46e5;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background: #f1f5f9;
+            color: var(--ink);
+            font-family: 'Segoe UI', Arial, sans-serif;
+            padding: 28px 16px;
+            line-height: 1.5;
+        }
+        .sheet {
+            max-width: 900px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 36px 40px;
+            border-radius: 14px;
+            box-shadow: 0 4px 18px rgba(15, 23, 42, 0.08);
+        }
+        .toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 18px;
+            margin-bottom: 22px;
+            border-bottom: 1px solid var(--border);
+        }
+        .toolbar a { font-size: 13.5px; font-weight: 600; color: var(--ink-soft); text-decoration: none; }
+        .btn-print {
+            background: var(--primary);
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            padding: 9px 18px;
+            font-size: 13.5px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .report-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-bottom: 2px solid var(--ink);
+            padding-bottom: 16px;
+            margin-bottom: 22px;
+        }
+        .report-head h1 { font-size: 22px; font-weight: 700; text-transform: uppercase; }
+        .report-head p { font-size: 13px; color: var(--ink-soft); margin-top: 4px; }
+        .user-meta { text-align: right; font-size: 12px; color: var(--ink-soft); }
+        .user-meta strong { display: block; font-size: 14px; color: var(--ink); }
+        .kpi-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            margin-bottom: 28px;
+        }
+        .kpi-box {
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 14px 16px;
+        }
+        .kpi-box span { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--ink-soft); }
+        .kpi-box strong { display: block; margin-top: 4px; font-size: 18px; }
+        .c-green { color: var(--green); }
+        .c-red { color: var(--red); }
+        .sec-title { font-size: 13.5px; font-weight: 700; text-transform: uppercase; margin-bottom: 10px; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 26px; font-size: 12.5px; }
+        th, td { border: 1px solid var(--border); padding: 7px 10px; text-align: left; }
+        thead th { background: #f1f5f9; font-size: 11.5px; text-transform: uppercase; }
+        .t-right { text-align: right; }
+        .t-center { text-align: center; }
         @media print {
             .no-print { display: none !important; }
-            body { background: #ffffff !important; }
+            body { background: #ffffff; padding: 0; }
+            .sheet { box-shadow: none; padding: 0; border-radius: 0; }
         }
     </style>
 </head>
-<body class="bg-slate-100 text-slate-900 font-sans antialiased py-8 px-4">
-    <div class="max-w-4xl mx-auto bg-white p-8 sm:p-10 rounded-2xl shadow-sm print:shadow-none print:p-0">
-        <!-- Print Toolbar -->
-        <div class="no-print flex items-center justify-between pb-6 mb-6 border-b border-slate-200">
-            <a href="{{ route('reports.index', request()->query()) }}" class="text-sm font-semibold text-slate-600 hover:text-slate-900">
-                ← Quay lại trang báo cáo
-            </a>
-            <button
-                type="button"
-                onclick="window.print()"
-                class="rounded-xl bg-indigo-600 px-5 py-2 text-sm font-semibold text-white hover:bg-indigo-700 cursor-pointer"
-            >
-                🖨️ In ngay / Lưu thành PDF
-            </button>
+<body>
+    <div class="sheet">
+        <div class="toolbar no-print">
+            <a href="{{ route('reports.index', request()->query()) }}">← Quay lại trang báo cáo</a>
+            <button type="button" class="btn-print" onclick="window.print()">🖨️ In ngay / Lưu thành PDF</button>
         </div>
 
-        <!-- Report Header -->
-        <div class="flex items-start justify-between border-b-2 border-slate-900 pb-5 mb-6">
+        <div class="report-head">
             <div>
-                <h1 class="text-2xl font-bold uppercase tracking-tight text-slate-900">Báo Cáo Thu Chi Cá Nhân</h1>
-                <p class="text-sm text-slate-600 mt-1">
-                    Kỳ báo cáo: <strong>{{ $startFormatted }}</strong> đến <strong>{{ $endFormatted }}</strong> ({{ $daysCount }} ngày)
-                </p>
+                <h1>Báo Cáo Thu Chi Cá Nhân</h1>
+                <p>Kỳ báo cáo: <strong>{{ $startFormatted }}</strong> đến <strong>{{ $endFormatted }}</strong> ({{ $daysCount }} ngày)</p>
             </div>
-            <div class="text-right text-xs text-slate-600">
-                <p class="font-bold text-slate-900 text-sm">{{ auth()->user()->name }}</p>
-                <p>{{ auth()->user()->email }}</p>
-                <p class="mt-1">Xuất lúc: {{ now()->format('d/m/Y H:i') }}</p>
+            <div class="user-meta">
+                <strong>{{ auth()->user()->name }}</strong>
+                <span>{{ auth()->user()->email }}</span><br>
+                <span>Xuất lúc: {{ now()->format('d/m/Y H:i') }}</span>
             </div>
         </div>
 
-        <!-- Overview Metrics -->
-        <div class="grid grid-cols-3 gap-4 mb-8">
-            <div class="rounded-xl border border-slate-300 p-4">
-                <p class="text-xs font-semibold uppercase text-slate-500">Tổng thu nhập</p>
-                <p class="mt-1 text-lg font-bold text-emerald-700">+{{ number_format($totalIncome, 0, ',', '.') }} ₫</p>
+        <div class="kpi-row">
+            <div class="kpi-box">
+                <span>Tổng thu nhập</span>
+                <strong class="c-green">+{{ number_format($totalIncome, 0, ',', '.') }} ₫</strong>
             </div>
-            <div class="rounded-xl border border-slate-300 p-4">
-                <p class="text-xs font-semibold uppercase text-slate-500">Tổng chi tiêu</p>
-                <p class="mt-1 text-lg font-bold text-rose-700">-{{ number_format($totalExpense, 0, ',', '.') }} ₫</p>
+            <div class="kpi-box">
+                <span>Tổng chi tiêu</span>
+                <strong class="c-red">-{{ number_format($totalExpense, 0, ',', '.') }} ₫</strong>
             </div>
-            <div class="rounded-xl border border-slate-300 p-4">
-                <p class="text-xs font-semibold uppercase text-slate-500">Số dư ròng</p>
-                <p class="mt-1 text-lg font-bold text-slate-900">{{ $netBalance >= 0 ? '+' : '' }}{{ number_format($netBalance, 0, ',', '.') }} ₫</p>
+            <div class="kpi-box">
+                <span>Số dư ròng</span>
+                <strong>{{ $netBalance >= 0 ? '+' : '' }}{{ number_format($netBalance, 0, ',', '.') }} ₫</strong>
             </div>
         </div>
 
-        <!-- Expense Breakdown Table -->
         @if ($expenseByCategory !== [])
-            <div class="mb-8">
-                <h2 class="text-sm font-bold uppercase text-slate-800 mb-3">1. Tổng hợp chi tiêu theo danh mục</h2>
-                <table class="min-w-full border border-slate-300 text-sm">
-                    <thead class="bg-slate-100 text-xs uppercase font-semibold text-slate-700">
-                        <tr>
-                            <th class="border border-slate-300 px-3 py-2 text-left">Danh mục</th>
-                            <th class="border border-slate-300 px-3 py-2 text-center">Số giao dịch</th>
-                            <th class="border border-slate-300 px-3 py-2 text-right">Tổng tiền (VNĐ)</th>
-                            <th class="border border-slate-300 px-3 py-2 text-right">Tỷ trọng</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach ($expenseByCategory as $cat)
-                            <tr>
-                                <td class="border border-slate-300 px-3 py-2 font-medium">{{ $cat['icon'] }} {{ $cat['name'] }}</td>
-                                <td class="border border-slate-300 px-3 py-2 text-center">{{ $cat['count'] }}</td>
-                                <td class="border border-slate-300 px-3 py-2 text-right font-semibold">{{ number_format($cat['total'], 0, ',', '.') }} ₫</td>
-                                <td class="border border-slate-300 px-3 py-2 text-right">{{ $cat['percentage'] }}%</td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-        @endif
-
-        <!-- Detailed Transactions -->
-        <div>
-            <h2 class="text-sm font-bold uppercase text-slate-800 mb-3">2. Nhật ký giao dịch chi tiết ({{ $transactions->count() }} giao dịch)</h2>
-            <table class="min-w-full border border-slate-300 text-xs">
-                <thead class="bg-slate-100 uppercase font-semibold text-slate-700">
+            <h2 class="sec-title">1. Tổng hợp chi tiêu theo danh mục</h2>
+            <table>
+                <thead>
                     <tr>
-                        <th class="border border-slate-300 px-2.5 py-2 text-left">STT</th>
-                        <th class="border border-slate-300 px-2.5 py-2 text-left">Ngày</th>
-                        <th class="border border-slate-300 px-2.5 py-2 text-left">Loại</th>
-                        <th class="border border-slate-300 px-2.5 py-2 text-left">Danh mục</th>
-                        <th class="border border-slate-300 px-2.5 py-2 text-left">Nội dung</th>
-                        <th class="border border-slate-300 px-2.5 py-2 text-right">Số tiền (VNĐ)</th>
+                        <th>Danh mục</th>
+                        <th class="t-center">Số giao dịch</th>
+                        <th class="t-right">Tổng tiền (VNĐ)</th>
+                        <th class="t-right">Tỷ trọng</th>
                     </tr>
                 </thead>
                 <tbody>
-                    @forelse ($transactions as $idx => $tx)
+                    @foreach ($expenseByCategory as $cat)
                         <tr>
-                            <td class="border border-slate-300 px-2.5 py-1.5">{{ $idx + 1 }}</td>
-                            <td class="border border-slate-300 px-2.5 py-1.5 whitespace-nowrap">{{ $tx->transaction_date->format('d/m/Y') }}</td>
-                            <td class="border border-slate-300 px-2.5 py-1.5">{{ $tx->type->label() }}</td>
-                            <td class="border border-slate-300 px-2.5 py-1.5">{{ $tx->category?->name }}</td>
-                            <td class="border border-slate-300 px-2.5 py-1.5">{{ $tx->title }}</td>
-                            <td class="border border-slate-300 px-2.5 py-1.5 text-right font-semibold">
-                                {{ $tx->type->value === 'income' ? '+' : '-' }}{{ number_format((float) $tx->amount, 0, ',', '.') }} ₫
-                            </td>
+                            <td><strong>{{ $cat['icon'] }} {{ $cat['name'] }}</strong></td>
+                            <td class="t-center">{{ $cat['count'] }}</td>
+                            <td class="t-right"><strong>{{ number_format($cat['total'], 0, ',', '.') }} ₫</strong></td>
+                            <td class="t-right">{{ $cat['percentage'] }}%</td>
                         </tr>
-                    @empty
-                        <tr>
-                            <td colspan="6" class="border border-slate-300 px-3 py-4 text-center text-slate-500">Không có giao dịch nào trong kỳ.</td>
-                        </tr>
-                    @endforelse
+                    @endforeach
                 </tbody>
             </table>
-        </div>
+        @endif
+
+        <h2 class="sec-title">2. Nhật ký giao dịch chi tiết ({{ $transactions->count() }} giao dịch)</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>STT</th>
+                    <th>Ngày</th>
+                    <th>Loại</th>
+                    <th>Danh mục</th>
+                    <th>Nội dung</th>
+                    <th class="t-right">Số tiền (VNĐ)</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse ($transactions as $idx => $tx)
+                    <tr>
+                        <td>{{ $idx + 1 }}</td>
+                        <td style="white-space:nowrap;">{{ $tx->transaction_date->format('d/m/Y') }}</td>
+                        <td>{{ $tx->type->label() }}</td>
+                        <td>{{ $tx->category?->name }}</td>
+                        <td>{{ $tx->title }}</td>
+                        <td class="t-right">
+                            <strong>{{ $tx->type->value === 'income' ? '+' : '-' }}{{ number_format((float) $tx->amount, 0, ',', '.') }} ₫</strong>
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="6" class="t-center" style="color:var(--ink-soft); padding:16px;">Không có giao dịch nào trong kỳ.</td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
     </div>
 </body>
 </html>

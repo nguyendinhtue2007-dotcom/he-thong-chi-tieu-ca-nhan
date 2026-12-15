@@ -1,5 +1,6 @@
 *.log
 *.docx
+*.pptx
 /database/database.sqlite
 .DS_Store
 .env
